@@ -1,0 +1,9 @@
+body { font-family: Arial, sans-serif; background: #1a1a1a; color: #fff; margin: 0; padding: 20px; }
+header { text-align: center; }
+.drop-zone { border: 2px dashed #ccc; padding: 50px; text-align: center; cursor: pointer; background: #333; }
+.drop-zone:hover { border-color: #00bfff; }
+.cta { background: #00bfff; color: #000; padding: 10px 20px; border: none; cursor: pointer; }
+.hidden { display: none; }
+#stats { margin: 20px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+#stats div { background: #444; padding: 10px; border-radius: 5px; text-align: center; animation: fadeIn 0.5s; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
