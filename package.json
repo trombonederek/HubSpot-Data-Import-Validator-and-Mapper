@@ -1,0 +1,7 @@
+{
+  "name": "hubspot-data-import-validator-and-mapper",
+  "private": true,
+  "scripts": {
+    "test": "node --check app.js && node --check lib/import-rules.js && node --test"
+  }
+}

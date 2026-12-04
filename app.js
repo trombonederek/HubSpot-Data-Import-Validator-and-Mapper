@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const statsDiv = document.getElementById('stats');
 
   dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.style.borderColor = '#00bfff'; });
-  dropZone.addEventListener('dragleave', () => dropZone.style.borderColor = '#ccc');
+  dropZone.addEventListener('dragleave', () => { dropZone.style.borderColor = '#ccc'; });
   dropZone.addEventListener('drop', e => {
     e.preventDefault();
     dropZone.style.borderColor = '#ccc';
@@ -16,20 +16,25 @@ document.addEventListener('DOMContentLoaded', () => {
   fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
 
   function handleFile(file) {
-    if (!objectType.value) return alert('Select object type first!');
-    if (file.name.endsWith('.csv')) {
+    if (!ImportRules.hasObjectType(objectType.value)) {
+      alert('Select object type first!');
+      return;
+    }
+    if (!file) return;
+    const kind = ImportRules.fileKind(file.name);
+    if (kind === 'csv') {
       Papa.parse(file, {
         header: true,
-        complete: results => processData(results.data, file.name),
+        complete: results => processData(results.data),
         error: err => alert('Error parsing CSV: ' + err)
       });
-    } else if (file.name.endsWith('.xlsx')) {
+    } else if (kind === 'xlsx') {
       const reader = new FileReader();
       reader.onload = e => {
         const workbook = XLSX.read(e.target.result, { type: 'binary' });
         const sheet = workbook.Sheets[workbook.SheetNames[0]];
         const data = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-        processData(data, file.name);
+        processData(ImportRules.sheetBody(data));
       };
       reader.readAsBinaryString(file);
     } else {
@@ -37,9 +42,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function processData(data, fileName) {
-    const rowCount = data.length;
-    if (rowCount > 500) {
+  function processData(data) {
+    const rows = ImportRules.presentRows(data);
+    const rowCount = rows.length;
+    if (ImportRules.exceedsFreeTier(rowCount)) {
       premiumPrompt.classList.remove('hidden');
       return;
     }
@@ -52,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
     statsDiv.classList.remove('hidden');
     downloadBtn.classList.remove('hidden');
-    downloadBtn.onclick = () => exportCSV(data);
+    downloadBtn.onclick = () => exportCSV(rows);
   }
 
   function exportCSV(data) {
@@ -60,6 +66,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url; a.download = 'cleaned.csv'; a.click();
+    a.href = url;
+    a.download = 'cleaned.csv';
+    a.click();
   }
 });
